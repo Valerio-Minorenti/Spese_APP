@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Le mie spese</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spese">
+<meta name="theme-color" content="#101013">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<section id="install" hidden>
+  <img src="icon-180.png" alt="" width="96" height="96">
+  <h1>Installa Spese sul tuo iPhone</h1>
+  <ol>
+    <li>Apri questa pagina in <b>Safari</b> e tocca <b>Condividi</b>, il quadrato con la freccia in su. Se non lo vedi, tocca prima i tre puntini.</li>
+    <li>Scegli <b>Aggiungi alla schermata Home</b> e conferma con <b>Aggiungi</b>.</li>
+    <li>Chiudi Safari e apri <b>Spese</b> dalla sua icona.</li>
+  </ol>
+  <p id="ready" role="status">Preparo l'app per funzionare senza internet…</p>
+  <p>Usa sempre l'icona: Safari e l'app installata tengono dati separati.</p>
+</section>
+
+<main id="app" hidden>
+  <section id="v-mese">
+    <header class="top">
+      <button class="ic" id="prev" aria-label="Mese precedente"><svg><use href="#i-left"/></svg></button>
+      <h1 id="mname"></h1>
+      <button class="ic" id="next" aria-label="Mese successivo"><svg><use href="#i-right"/></svg></button>
+    </header>
+    <div class="seg" id="per" role="group" aria-label="Periodo"><button data-p="m">Mese</button><button data-p="y">Anno</button></div>
+    <div id="mbody"></div>
+  </section>
+
+  <section id="v-mov" hidden>
+    <header class="top"><h1>Movimenti</h1></header>
+    <div class="filters">
+      <label class="search"><svg><use href="#i-search"/></svg><input id="q" type="search" placeholder="Cerca una spesa" aria-label="Cerca una spesa" autocomplete="off" enterkeyhint="search"></label>
+      <div class="two">
+        <select id="fm" aria-label="Periodo"></select>
+        <select id="fc" aria-label="Categoria"></select>
+      </div>
+    </div>
+    <div id="movbody"></div>
+  </section>
+
+  <section id="v-ric" hidden>
+    <header class="top"><h1>Spese fisse</h1></header>
+    <div id="ricbody"></div>
+  </section>
+
+  <section id="v-imp" hidden>
+    <header class="top"><h1>Opzioni</h1></header>
+    <div id="impbody"></div>
+  </section>
+</main>
+
+<nav id="nav" hidden>
+  <button data-v="mese"><svg><use href="#i-chart"/></svg>Home</button>
+  <button data-v="mov"><svg><use href="#i-list"/></svg>Movimenti</button>
+  <button id="add" aria-label="Aggiungi una spesa"><svg><use href="#i-plus"/></svg></button>
+  <button data-v="ric"><svg><use href="#i-repeat"/></svg>Fisse</button>
+  <button data-v="imp"><svg><use href="#i-gear"/></svg>Opzioni</button>
+</nav>
+
+<dialog id="sheet" aria-labelledby="stitle">
+  <form id="f" novalidate>
+    <header><button type="button" class="link" data-close>Annulla</button><h2 id="stitle" tabindex="-1"></h2><span></span></header>
+    <div class="scroll">
+      <p id="a" role="status" aria-label="Importo"></p>
+      <p id="err" role="alert"></p>
+      <div id="quick" class="chips"></div>
+      <div id="cats" class="cats" role="radiogroup" aria-label="Categoria"></div>
+      <label class="line"><svg><use href="#i-pen"/></svg><span class="sr">Descrizione</span><input id="t" autocomplete="off" maxlength="80" placeholder="Descrizione, se vuoi" enterkeyhint="done"></label>
+      <div class="line" id="days"><svg><use href="#i-cal"/></svg><span id="dlab" class="sr"></span><button type="button" data-day="0">Oggi</button><button type="button" data-day="1">Ieri</button><input id="d" type="date" aria-labelledby="dlab"></div>
+      <div class="two">
+        <label class="line"><svg><use href="#i-card"/></svg><span class="sr">Pagamento</span><select id="m"></select></label>
+        <label class="line" id="rwrap"><svg><use href="#i-repeat"/></svg><span class="sr">Si ripete</span><select id="r"></select></label>
+      </div>
+      <p id="rhint" class="muted"></p>
+      <div class="two"><button type="button" id="pause" class="btn" hidden></button><button type="button" id="del" class="btn danger" hidden>Elimina</button></div>
+    </div>
+    <div class="foot"><div id="pad"></div><div class="acts"><button class="btn solid" id="save">Salva</button><button class="btn" id="again">Salva e nuova</button></div></div>
+  </form>
+</dialog>
+
+<dialog id="charts" aria-labelledby="wtitle">
+  <form method="dialog"><header><span></span><h2 id="wtitle">I tuoi grafici</h2><button class="link strong">Fine</button></header>
+  <div class="scroll"><p class="muted">Accendi quelli che vuoi vedere e usa le frecce per metterli in ordine.</p><div id="wlist" class="panel"></div></div></form>
+</dialog>
+
+<dialog id="catdlg" aria-labelledby="ctitle">
+  <form id="cf" novalidate>
+    <header><button type="button" class="link" data-close>Annulla</button><h2 id="ctitle"></h2><button class="link strong">Salva</button></header>
+    <div class="scroll">
+      <label class="field">Nome<input id="cn" maxlength="24" autocomplete="off"></label>
+      <label class="field">Budget al mese, in euro<input id="cb" inputmode="decimal" placeholder="Nessun limite" autocomplete="off" maxlength="12"></label>
+      <p id="cerr" role="alert"></p>
+      <fieldset><legend>Colore</legend><div id="ccol" class="icons col"></div></fieldset>
+      <fieldset><legend>Icona</legend><div id="cicons" class="icons"></div></fieldset>
+      <button type="button" id="cdel" class="btn danger">Elimina categoria</button>
+      <p id="cdelh" class="muted">Le spese già registrate restano al loro posto.</p>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="ask" class="small" aria-labelledby="qtitle">
+  <h2 id="qtitle"></h2><p id="qtext"></p>
+  <div class="two"><button class="btn" id="qno">Annulla</button><button class="btn solid" id="qyes"></button></div>
+</dialog>
+
+<div id="toast" role="status" hidden><span></span><button hidden>Annulla</button></div>
+<input id="file" type="file" accept=".json,application/json" hidden>
+
+<svg id="sprite" aria-hidden="true"></svg>
+<script src="app.js"></script>
+</body>
+</html>
